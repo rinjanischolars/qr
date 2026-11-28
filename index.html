@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rinjani QR Studio — Offline QR Code Generator</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img id="brand-icon" class="brand-icon" alt="Rinjani" />
+        <div>
+          <h1 class="brand-title" data-i18n="appTitle">Rinjani QR Studio</h1>
+          <p class="brand-sub" data-i18n="appSubtitle">Generator QR Offline • Tanpa Server</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost" id="btn-open-presets">
+          <span class="icon">★</span>
+          <span data-i18n="btnPresets">Preset Tersimpan</span>
+        </button>
+        <label class="btn btn-ghost file-btn">
+          <span data-i18n="btnImportJson">Impor JSON</span>
+          <input type="file" id="input-import-json" accept="application/json,.json" hidden />
+        </label>
+        <button type="button" class="btn btn-ghost" id="btn-export-json" data-i18n="btnExportJson">Ekspor JSON</button>
+        <button type="button" class="btn btn-ghost" id="btn-reset" data-i18n="btnReset">Reset</button>
+        <button type="button" class="btn btn-pill" id="btn-lang-toggle" data-i18n="langToggle">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="studio-layout">
+    <!-- Left Controls Panel -->
+    <section class="controls-panel" aria-label="QR Configuration">
+      <nav class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="content" data-i18n="tabContent">Konten</button>
+        <button type="button" class="tab-btn" data-tab="shapes" data-i18n="tabShapes">Bentuk</button>
+        <button type="button" class="tab-btn" data-tab="colors" data-i18n="tabColors">Warna</button>
+        <button type="button" class="tab-btn" data-tab="logo" data-i18n="tabLogo">Logo Tengah</button>
+        <button type="button" class="tab-btn" data-tab="border" data-i18n="tabBorder">Border &amp; Frame</button>
+        <button type="button" class="tab-btn" data-tab="advanced" data-i18n="tabAdvanced">Lanjutan</button>
+      </nav>
+
+      <!-- TAB 1: CONTENT -->
+      <div class="tab-pane active" id="tab-content">
+        <div class="card">
+          <h2 class="section-title" data-i18n="contentTypeLabel">Jenis Konten QR</h2>
+          <div class="type-grid" id="content-type-grid">
+            <button type="button" class="type-chip active" data-type="url" data-i18n="typeUrl">URL / Link</button>
+            <button type="button" class="type-chip" data-type="text" data-i18n="typeText">Teks</button>
+            <button type="button" class="type-chip" data-type="wifi" data-i18n="typeWifi">Wi-Fi</button>
+            <button type="button" class="type-chip" data-type="vcard" data-i18n="typeVcard">Kartu Kontak (vCard)</button>
+            <button type="button" class="type-chip" data-type="whatsapp" data-i18n="typeWhatsapp">WhatsApp</button>
+            <button type="button" class="type-chip" data-type="email" data-i18n="typeEmail">Email</button>
+            <button type="button" class="type-chip" data-type="phone" data-i18n="typePhone">Telepon</button>
+            <button type="button" class="type-chip" data-type="sms" data-i18n="typeSms">SMS</button>
+            <button type="button" class="type-chip" data-type="geo" data-i18n="typeGeo">Lokasi (GPS)</button>
+            <button type="button" class="type-chip" data-type="event" data-i18n="typeEvent">Acara Kalender</button>
+          </div>
+        </div>
+
+        <div class="card form-container" id="content-forms">
+          <!-- URL -->
+          <div class="payload-form active" data-form="url">
+            <label class="field">
+              <span data-i18n="lblUrl">Alamat Website (URL)</span>
+              <input type="url" id="f-url" value="https://rinjaniacademy.id" data-i18n-placeholder="phUrl" placeholder="https://rinjaniacademy.id" />
+            </label>
+          </div>
+
+          <!-- Text -->
+          <div class="payload-form" data-form="text">
+            <label class="field">
+              <span data-i18n="lblText">Isi Teks</span>
+              <textarea id="f-text" rows="4" data-i18n-placeholder="phText" placeholder="Tulis teks, catatan, atau pesan apa saja..."></textarea>
+            </label>
+          </div>
+
+          <!-- Wi-Fi -->
+          <div class="payload-form" data-form="wifi">
+            <div class="grid-2">
+              <label class="field">
+                <span data-i18n="lblWifiSsid">Nama Wi-Fi (SSID)</span>
+                <input type="text" id="f-wifi-ssid" data-i18n-placeholder="phWifiSsid" placeholder="Rinjani-Scholars-WiFi" />
+              </label>
+              <label class="field">
+                <span data-i18n="lblWifiEnc">Keamanan</span>
+                <select id="f-wifi-enc">
+                  <option value="WPA">WPA / WPA2 / WPA3</option>
+                  <option value="WEP">WEP</option>
+                  <option value="nopass">Tanpa Password (Open)</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">
+              <span data-i18n="lblWifiPass">Kata Sandi</span>
+              <input type="text" id="f-wifi-pass" data-i18n-placeholder="phWifiPass" placeholder="Password Wi-Fi" />
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="f-wifi-hidden" />
+              <span data-i18n="lblWifiHidden">Jaringan Tersembunyi (Hidden SSID)</span>
+            </label>
+          </div>
+
+          <!-- vCard -->
+          <div class="payload-form" data-form="vcard">
+            <div class="grid-2">
+              <label class="field">
+                <span data-i18n="lblVcardFirst">Nama Depan</span>
+                <input type="text" id="f-vc-first" placeholder="Rinjani" />
+              </label>
+              <label class="field">
+                <span data-i18n="lblVcardLast">Nama Belakang</span>
+                <input type="text" id="f-vc-last" placeholder="Scholars" />
+              </label>
+              <label class="field">
+                <span data-i18n="lblVcardOrg">Organisasi / Kampus</span>
+                <input type="text" id="f-vc-org" placeholder="Rinjani Academy" />
+              </label>
+              <label class="field">
+                <span data-i18n="lblVcardTitle">Jabatan / Peran</span>
+                <input type="text" id="f-vc-title" placeholder="Program Director" />
+              </label>
+              <label class="field">
+                <span data-i18n="lblVcardPhone">Nomor Telepon</span>
+                <input type="tel" id="f-vc-phone" placeholder="+6281234567890" />
+              </label>
+              <label class="field">
+                <span data-i18n="lblVcardEmail">Email</span>
+                <input type="email" id="f-vc-email" placeholder="hello@rinjaniacademy.id" />
+              </label>
+            </div>
+            <label class="field">
+              <span data-i18n="lblVcardUrl">Website</span>
+              <input type="url" id="f-vc-url" placeholder="https://rinjaniacademy.id" />
+            </label>
+            <label class="field">
+              <span data-i18n="lblVcardAddress">Alamat</span>
+              <input type="text" id="f-vc-addr" placeholder="Mataram, Lombok, NTB" />
+            </label>
+          </div>
+
+          <!-- WhatsApp -->
+          <div class="payload-form" data-form="whatsapp">
+            <label class="field">
+              <span data-i18n="lblWaPhone">Nomor WhatsApp (Kode Negara)</span>
+              <input type="tel" id="f-wa-phone" data-i18n-placeholder="phWaPhone" placeholder="6281234567890" />
+            </label>
+            <label class="field">
+              <span data-i18n="lblWaMsg">Pesan Otomatis</span>
+              <textarea id="f-wa-msg" rows="3" data-i18n-placeholder="phWaMsg" placeholder="Halo Rinjani Academy..."></textarea>
+            </label>
+          </div>
+
+          <!-- Email -->
+          <div class="payload-form" data-form="email">
+            <label class="field">
+              <span data-i18n="lblEmailTo">Email Tujuan</span>
+              <input type="email" id="f-email-to" placeholder="contact@rinjaniacademy.id" />
+            </label>
+            <label class="field">
+              <span data-i18n="lblEmailSubj">Subjek</span>
+              <input type="text" id="f-email-subj" placeholder="Informasi Pendaftaran" />
+            </label>
+            <label class="field">
+              <span data-i18n="lblEmailBody">Isi Pesan</span>
+              <textarea id="f-email-body" rows="3"></textarea>
+            </label>
+          </div>
+
+          <!-- Phone -->
+          <div class="payload-form" data-form="phone">
+            <label class="field">
+              <span data-i18n="lblPhone">Nomor Telepon</span>
+              <input type="tel" id="f-phone" placeholder="+6281234567890" />
+            </label>
+          </div>
+
+          <!-- SMS -->
+          <div class="payload-form" data-form="sms">
+            <label class="field">
+              <span data-i18n="lblSmsPhone">Nomor Tujuan</span>
+              <input type="tel" id="f-sms-phone" placeholder="+6281234567890" />
+            </label>
+            <label class="field">
+              <span data-i18n="lblSmsMsg">Pesan SMS</span>
+              <textarea id="f-sms-msg" rows="3"></textarea>
+            </label>
+          </div>
+
+          <!-- Geo -->
+          <div class="payload-form" data-form="geo">
+            <div class="grid-2">
+              <label class="field">
+                <span data-i18n="lblGeoLat">Latitude</span>
+                <input type="text" id="f-geo-lat" placeholder="-8.411297" />
+              </label>
+              <label class="field">
+                <span data-i18n="lblGeoLng">Longitude</span>
+                <input type="text" id="f-geo-lng" placeholder="116.457367" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Event -->
+          <div class="payload-form" data-form="event">
+            <label class="field">
+              <span data-i18n="lblEventTitle">Nama Acara</span>
+              <input type="text" id="f-ev-title" placeholder="Rinjani Scholars Orientation" />
+            </label>
+            <label class="field">
+              <span data-i18n="lblEventLoc">Lokasi</span>
+              <input type="text" id="f-ev-loc" placeholder="Aula Rinjani Academy" />
+            </label>
+            <div class="grid-2">
+              <label class="field">
+                <span data-i18n="lblEventStart">Waktu Mulai</span>
+                <input type="datetime-local" id="f-ev-start" />
+              </label>
+              <label class="field">
+                <span data-i18n="lblEventEnd">Waktu Selesai</span>
+                <input type="datetime-local" id="f-ev-end" />
+              </label>
+            </div>
+            <label class="field">
+              <span data-i18n="lblEventDesc">Deskripsi</span>
+              <textarea id="f-ev-desc" rows="2"></textarea>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: SHAPES -->
+      <div class="tab-pane" id="tab-shapes">
+        <div class="card">
+          <h2 class="section-title" data-i18n="secModuleShape">Bentuk Modul (Isi QR)</h2>
+          <div class="shape-grid" id="module-shape-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title" data-i18n="secCornerSquareShape">Bentuk Kotak Sudut (Mata QR)</h2>
+          <div class="shape-grid" id="corner-square-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title" data-i18n="secCornerDotShape">Bentuk Titik Tengah Sudut</h2>
+          <div class="shape-grid" id="corner-dot-grid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: COLORS -->
+      <div class="tab-pane" id="tab-colors">
+        <div class="card">
+          <h2 class="section-title" data-i18n="secQuickThemes">Tema Cepat</h2>
+          <div class="theme-grid" id="theme-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title" data-i18n="secFgColor">Warna Utama (Modul QR)</h2>
+          <div class="segmented" id="fg-mode-seg">
+            <button type="button" data-mode="solid" class="active" data-i18n="modeSolid">Solid</button>
+            <button type="button" data-mode="linear" data-i18n="modeLinear">Gradien Linear</button>
+            <button type="button" data-mode="radial" data-i18n="modeRadial">Gradien Radial</button>
+          </div>
+          <div class="color-row">
+            <label class="color-field">
+              <span data-i18n="lblColor1">Warna 1</span>
+              <div class="color-input-wrap">
+                <input type="color" id="fg-color1" value="#081C4C" />
+                <span class="hex-tag" id="fg-hex1">#081C4C</span>
+              </div>
+            </label>
+            <label class="color-field" id="fg-color2-wrap">
+              <span data-i18n="lblColor2">Warna 2</span>
+              <div class="color-input-wrap">
+                <input type="color" id="fg-color2" value="#133A7C" />
+                <span class="hex-tag" id="fg-hex2">#133A7C</span>
+              </div>
+            </label>
+          </div>
+          <label class="range-field" id="fg-angle-wrap">
+            <div class="range-header">
+              <span data-i18n="lblGradientAngle">Sudut Gradien</span>
+              <strong id="fg-angle-val">135°</strong>
+            </div>
+            <input type="range" id="fg-angle" min="0" max="360" value="135" />
+          </label>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title" data-i18n="secCornerColors">Warna Mata QR (Opsional)</h2>
+          <label class="checkbox-row">
+            <input type="checkbox" id="custom-corner-toggle" checked />
+            <span data-i18n="lblCustomCornerColor">Gunakan warna berbeda untuk Mata QR</span>
+          </label>
+          <div class="color-row" id="corner-colors-wrap">
+            <label class="color-field">
+              <span data-i18n="lblCornerSquareColor">Warna Kotak Sudut</span>
+              <div class="color-input-wrap">
+                <input type="color" id="cs-color" value="#081C4C" />
+                <span class="hex-tag" id="cs-hex">#081C4C</span>
+              </div>
+            </label>
+            <label class="color-field">
+              <span data-i18n="lblCornerDotColor">Warna Titik Sudut</span>
+              <div class="color-input-wrap">
+                <input type="color" id="cd-color" value="#F28C18" />
+                <span class="hex-tag" id="cd-hex">#F28C18</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title" data-i18n="secBgColor">Latar Belakang QR</h2>
+          <div class="segmented" id="bg-mode-seg">
+            <button type="button" data-mode="solid" class="active" data-i18n="modeSolid">Solid</button>
+            <button type="button" data-mode="linear" data-i18n="modeLinear">Gradien Linear</button>
+            <button type="button" data-mode="radial" data-i18n="modeRadial">Gradien Radial</button>
+            <button type="button" data-mode="transparent" data-i18n="modeTransparent">Transparan</button>
+          </div>
+          <div class="color-row" id="bg-colors-wrap">
+            <label class="color-field">
+              <span data-i18n="lblColor1">Warna 1</span>
+              <div class="color-input-wrap">
+                <input type="color" id="bg-color1" value="#FFFFFF" />
+                <span class="hex-tag" id="bg-hex1">#FFFFFF</span>
+              </div>
+            </label>
+            <label class="color-field" id="bg-color2-wrap">
+              <span data-i18n="lblColor2">Warna 2</span>
+              <div class="color-input-wrap">
+                <input type="color" id="bg-color2" value="#F8FAFC" />
+                <span class="hex-tag" id="bg-hex2">#F8FAFC</span>
+              </div>
+            </label>
+          </div>
+          <label class="range-field" id="bg-angle-wrap">
+            <div class="range-header">
+              <span data-i18n="lblGradientAngle">Sudut Gradien</span>
+              <strong id="bg-angle-val">135°</strong>
+            </div>
+            <input type="range" id="bg-angle" min="0" max="360" value="135" />
+          </label>
+
+          <div class="contrast-box" id="contrast-box">
+            <span class="contrast-dot"></span>
+            <div>
+              <strong id="contrast-ratio">14.2:1</strong> —
+              <span id="contrast-msg" data-i18n="contrastGood">Kontras sangat baik — mudah dipindai</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: CENTER LOGO -->
+      <div class="tab-pane" id="tab-logo">
+        <div class="card">
+          <h2 class="section-title" data-i18n="secLogoSource">Pilih Sumber Gambar Tengah</h2>
+          <div class="logo-source-grid" id="logo-source-grid">
+            <button type="button" class="logo-card active" data-logo="academy">
+              <img id="thumb-logo-academy" alt="Rinjani Academy" />
+              <span data-i18n="logoAcademy">Rinjani Academy</span>
+            </button>
+            <button type="button" class="logo-card" data-logo="scholars">
+              <img id="thumb-logo-scholars" alt="Rinjani R" />
+              <span data-i18n="logoScholars">Rinjani "R"</span>
+            </button>
+            <button type="button" class="logo-card" data-logo="upload">
+              <div class="logo-placeholder-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <span data-i18n="logoUpload">Upload Gambar</span>
+            </button>
+            <button type="button" class="logo-card" data-logo="none">
+              <div class="logo-placeholder-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </div>
+              <span data-i18n="logoNone">Tanpa Logo</span>
+            </button>
+          </div>
+
+          <div class="upload-dropzone" id="upload-dropzone">
+            <input type="file" id="logo-file-input" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif" hidden />
+            <div class="dropzone-content">
+              <span class="dropzone-icon">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              </span>
+              <p id="upload-status-text" data-i18n="uploadDropText">Klik untuk pilih gambar atau seret ke sini (PNG, JPG, SVG, WebP)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="logo-options-card">
+          <h2 class="section-title" data-i18n="secLogoOptions">Pengaturan Logo Tengah</h2>
+
+          <div class="field-label-block" data-i18n="lblLogoShape">Bentuk / Bingkai Logo</div>
+          <div class="segmented" id="logo-shape-seg">
+            <button type="button" data-lshape="original" data-i18n="logoShapeOriginal">Original / No Frame</button>
+            <button type="button" data-lshape="rounded" class="active" data-i18n="logoShapeRounded">Rounded</button>
+            <button type="button" data-lshape="circle" data-i18n="logoShapeCircle">Lingkaran</button>
+            <button type="button" data-lshape="squircle" data-i18n="logoShapeSquircle">Squircle</button>
+          </div>
+
+          <div class="grid-2 mt-12">
+            <label class="range-field">
+              <div class="range-header">
+                <span data-i18n="lblLogoSize">Ukuran Logo</span>
+                <strong id="logo-size-val">23%</strong>
+              </div>
+              <input type="range" id="logo-size" min="12" max="36" value="23" />
+            </label>
+            <label class="range-field">
+              <div class="range-header">
+                <span data-i18n="lblLogoPadding">Jarak Aman (Padding)</span>
+                <strong id="logo-pad-val">6px</strong>
+              </div>
+              <input type="range" id="logo-padding" min="0" max="20" value="6" />
+            </label>
+          </div>
+
+          <label class="range-field">
+            <div class="range-header">
+              <span data-i18n="lblLogoOpacity">Transparansi Logo</span>
+              <strong id="logo-opacity-val">100%</strong>
+            </div>
+            <input type="range" id="logo-opacity" min="30" max="100" value="100" />
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="logo-hide-dots" checked />
+            <span data-i18n="lblLogoHideDots">Kosongkan modul QR di belakang logo</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="logo-bg-enabled" checked />
+            <span data-i18n="lblLogoBgEnabled">Aktifkan latar/plate belakang logo</span>
+          </label>
+
+          <div class="grid-2 mt-8" id="logo-plate-controls">
+            <label class="color-field">
+              <span data-i18n="lblLogoBgColor">Warna Latar Logo</span>
+              <div class="color-input-wrap">
+                <input type="color" id="logo-bg-color" value="#FFFFFF" />
+                <span class="hex-tag" id="logo-bg-hex">#FFFFFF</span>
+              </div>
+            </label>
+            <label class="color-field">
+              <span data-i18n="lblLogoBorderColor">Warna Garis Logo</span>
+              <div class="color-input-wrap">
+                <input type="color" id="logo-border-color" value="#081C4C" />
+                <span class="hex-tag" id="logo-border-hex">#081C4C</span>
+              </div>
+            </label>
+          </div>
+
+          <label class="range-field mt-8">
+            <div class="range-header">
+              <span data-i18n="lblLogoBorderWidth">Tebal Garis Logo</span>
+              <strong id="logo-border-w-val">2px</strong>
+            </div>
+            <input type="range" id="logo-border-w" min="0" max="10" value="2" />
+          </label>
+        </div>
+      </div>
+
+      <!-- TAB 5: BORDER & FRAME -->
+      <div class="tab-pane" id="tab-border">
+        <div class="card">
+          <h2 class="section-title" data-i18n="secQuietZone">Margin &amp; Bingkai Luar</h2>
+
+          <label class="range-field">
+            <div class="range-header">
+              <span data-i18n="lblQuietZone">Margin Dalam (Quiet Zone)</span>
+              <strong id="quiet-zone-val">2</strong>
+            </div>
+            <input type="range" id="quiet-zone" min="0" max="6" value="2" />
+          </label>
+
+          <div class="field-label-block mt-12" data-i18n="lblFrameStyle">Gaya Border / Frame</div>
+          <div class="frame-grid" id="frame-style-grid"></div>
+
+          <div id="frame-settings-wrap">
+            <div class="grid-2 mt-12">
+              <label class="range-field">
+                <div class="range-header">
+                  <span data-i18n="lblFrameBorderWidth">Ketebalan Border</span>
+                  <strong id="frame-bw-val">4px</strong>
+                </div>
+                <input type="range" id="frame-border-w" min="0" max="24" value="4" />
+              </label>
+              <label class="range-field">
+                <div class="range-header">
+                  <span data-i18n="lblFrameRadius">Radius Sudut Frame</span>
+                  <strong id="frame-rad-val">24px</strong>
+                </div>
+                <input type="range" id="frame-radius" min="0" max="56" value="24" />
+              </label>
+            </div>
+
+            <div class="color-row mt-8">
+              <label class="color-field">
+                <span data-i18n="lblFrameColor">Warna Frame / Border</span>
+                <div class="color-input-wrap">
+                  <input type="color" id="frame-color" value="#081C4C" />
+                  <span class="hex-tag" id="frame-color-hex">#081C4C</span>
+                </div>
+              </label>
+              <label class="color-field">
+                <span data-i18n="lblFrameBgColor">Warna Latar Frame</span>
+                <div class="color-input-wrap">
+                  <input type="color" id="frame-bg-color" value="#FFFFFF" />
+                  <span class="hex-tag" id="frame-bg-hex">#FFFFFF</span>
+                </div>
+              </label>
+            </div>
+
+            <label class="checkbox-row mt-8">
+              <input type="checkbox" id="frame-shadow" checked />
+              <span data-i18n="lblFrameShadow">Efek Bayangan Halus</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card" id="frame-text-card">
+          <h2 class="section-title" data-i18n="secFrameText">Teks Label / CTA</h2>
+          <label class="field">
+            <span data-i18n="lblFrameText">Teks Frame</span>
+            <input type="text" id="frame-text" value="SCAN ME" data-i18n-placeholder="phFrameText" placeholder="SCAN ME" maxlength="40" />
+          </label>
+          <div class="grid-2">
+            <label class="color-field">
+              <span data-i18n="lblFrameTextColor">Warna Teks</span>
+              <div class="color-input-wrap">
+                <input type="color" id="frame-text-color" value="#FFFFFF" />
+                <span class="hex-tag" id="frame-text-hex">#FFFFFF</span>
+              </div>
+            </label>
+            <label class="range-field">
+              <div class="range-header">
+                <span data-i18n="lblFrameFontSize">Ukuran Teks</span>
+                <strong id="frame-fs-val">22px</strong>
+              </div>
+              <input type="range" id="frame-font-size" min="14" max="34" value="22" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: ADVANCED -->
+      <div class="tab-pane" id="tab-advanced">
+        <div class="card">
+          <h2 class="section-title" data-i18n="secQrEncoding">Pengaturan Encoding QR</h2>
+
+          <div class="field">
+            <span data-i18n="lblEcc">Error Correction Level</span>
+            <div class="segmented" id="ecc-seg">
+              <button type="button" data-ecc="L">L (7%)</button>
+              <button type="button" data-ecc="M">M (15%)</button>
+              <button type="button" data-ecc="Q">Q (25%)</button>
+              <button type="button" data-ecc="H" class="active">H (30%)</button>
+            </div>
+            <p class="hint" data-i18n="eccTip">Disarankan level Q atau H saat memakai logo di tengah agar tetap mudah di-scan.</p>
+          </div>
+
+          <label class="field mt-12">
+            <span data-i18n="lblVersion">Versi / Kerapatan QR</span>
+            <select id="qr-version">
+              <option value="0" data-i18n="versionAuto">Otomatis (Disarankan)</option>
+            </select>
+          </label>
+
+          <label class="field mt-12">
+            <span data-i18n="lblExportSize">Resolusi Ekspor Gambar</span>
+            <div class="segmented" id="export-size-seg">
+              <button type="button" data-esize="512">512 px</button>
+              <button type="button" data-esize="1024" class="active">1024 px</button>
+              <button type="button" data-esize="2048">2048 px</button>
+              <button type="button" data-esize="4096">4096 px</button>
+            </div>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Preview & Export Panel -->
+    <aside class="preview-panel" aria-label="QR Preview and Export">
+      <div class="preview-card">
+        <div class="preview-header">
+          <h2 class="section-title mb-0" data-i18n="previewTitle">Pratinjau Langsung</h2>
+          <div class="backdrop-switch" id="backdrop-switch">
+            <button type="button" class="active" data-backdrop="light" data-i18n="backdropLight">Terang</button>
+            <button type="button" data-backdrop="dark" data-i18n="backdropDark">Gelap</button>
+            <button type="button" data-backdrop="checker" data-i18n="backdropChecker">Transparan</button>
+          </div>
+        </div>
+
+        <div class="preview-stage backdrop-light" id="preview-stage">
+          <canvas id="qr-canvas"></canvas>
+          <div class="empty-state hidden" id="empty-state" data-i18n="invalidPayload">
+            Masukkan konten terlebih dahulu untuk membuat QR Code.
+          </div>
+        </div>
+
+        <div class="scan-status" id="scan-status">
+          <span class="status-dot"></span>
+          <span id="scan-status-text" data-i18n="scanChecking">Memverifikasi QR...</span>
+        </div>
+
+        <div class="export-grid">
+          <button type="button" class="btn btn-primary" id="btn-dl-png">
+            <span>⬇</span> <span data-i18n="btnDownloadPng">Unduh PNG</span>
+          </button>
+          <button type="button" class="btn btn-accent" id="btn-dl-svg">
+            <span>◈</span> <span data-i18n="btnDownloadSvg">Unduh SVG</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-dl-jpg" data-i18n="btnDownloadJpg">Unduh JPG</button>
+          <button type="button" class="btn btn-secondary" id="btn-dl-webp" data-i18n="btnDownloadWebp">Unduh WebP</button>
+          <button type="button" class="btn btn-outline" id="btn-copy-png" data-i18n="btnCopyPng">Salin Gambar</button>
+          <button type="button" class="btn btn-outline" id="btn-print" data-i18n="btnPrint">Cetak</button>
+        </div>
+
+        <details class="payload-details">
+          <summary data-i18n="payloadPreviewLabel">Data QR Terkodekan</summary>
+          <pre id="payload-readout"></pre>
+        </details>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Saved Presets Modal -->
+  <div class="modal-backdrop hidden" id="presets-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="presetsTitle">Preset Gaya Tersimpan</h3>
+        <button type="button" class="btn-icon" id="btn-close-presets">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="save-preset-row">
+          <input type="text" id="input-preset-name" data-i18n-placeholder="phPresetName" placeholder="Contoh: QR Brosur Rinjani" />
+          <button type="button" class="btn btn-primary" id="btn-save-preset" data-i18n="btnSavePreset">Simpan Gaya Ini</button>
+        </div>
+        <div class="saved-presets-list" id="saved-presets-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- Vendored Offline Libraries + App Scripts -->
+  <script defer src="lib/qrcode-generator.js"></script>
+  <script defer src="lib/qrcode-utf8.js"></script>
+  <script defer src="lib/jsqr.js"></script>
+  <script defer src="js/logo-assets.js"></script>
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/payloads.js"></script>
+  <script defer src="js/qr-renderer.js"></script>
+  <script defer src="js/presets-storage.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
