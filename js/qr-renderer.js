@@ -120,6 +120,18 @@
     );
   }
 
+  function bowedDiamondPath(cx, cy, r, bulge) {
+    var b = r * (bulge || 0.28);
+    return (
+      'M' + cx.toFixed(2) + ',' + (cy - r).toFixed(2) +
+      'Q' + (cx + r * 0.5 + b).toFixed(2) + ',' + (cy - r * 0.5 - b).toFixed(2) + ' ' + (cx + r).toFixed(2) + ',' + cy.toFixed(2) +
+      'Q' + (cx + r * 0.5 + b).toFixed(2) + ',' + (cy + r * 0.5 + b).toFixed(2) + ' ' + cx.toFixed(2) + ',' + (cy + r).toFixed(2) +
+      'Q' + (cx - r * 0.5 - b).toFixed(2) + ',' + (cy + r * 0.5 + b).toFixed(2) + ' ' + (cx - r).toFixed(2) + ',' + cy.toFixed(2) +
+      'Q' + (cx - r * 0.5 - b).toFixed(2) + ',' + (cy - r * 0.5 - b).toFixed(2) + ' ' + cx.toFixed(2) + ',' + (cy - r).toFixed(2) +
+      'Z'
+    );
+  }
+
   function starPath(cx, cy, rOuter, rInner) {
     var pts = [];
     for (var i = 0; i < 8; i++) {
@@ -216,14 +228,14 @@
           roundedRectCCW(ix, iy, inner, inner, 1.45 * s);
 
       case 'leaf':
-        return roundedRectPath(x, y, outer, outer, 0.1 * s, 1.15 * s, 0.1 * s, 1.15 * s) +
+        return roundedRectPath(x, y, outer, outer, 0.06 * s, 0.65 * s, 0.06 * s, 0.65 * s) +
           (
-            'M' + (ix + 0.08 * s).toFixed(2) + ',' + iy.toFixed(2) +
-            'V' + (iy + inner - 0.65 * s).toFixed(2) +
-            'A' + (0.65 * s).toFixed(2) + ',' + (0.65 * s).toFixed(2) + ' 0 0 0 ' + (ix + 0.65 * s).toFixed(2) + ',' + (iy + inner).toFixed(2) +
-            'H' + (ix + inner - 0.08 * s).toFixed(2) +
-            'V' + (iy + 0.65 * s).toFixed(2) +
-            'A' + (0.65 * s).toFixed(2) + ',' + (0.65 * s).toFixed(2) + ' 0 0 0 ' + (ix + inner - 0.65 * s).toFixed(2) + ',' + iy.toFixed(2) +
+            'M' + (ix + 0.04 * s).toFixed(2) + ',' + iy.toFixed(2) +
+            'V' + (iy + inner - 0.35 * s).toFixed(2) +
+            'A' + (0.35 * s).toFixed(2) + ',' + (0.35 * s).toFixed(2) + ' 0 0 0 ' + (ix + 0.35 * s).toFixed(2) + ',' + (iy + inner).toFixed(2) +
+            'H' + (ix + inner - 0.04 * s).toFixed(2) +
+            'V' + (iy + 0.35 * s).toFixed(2) +
+            'A' + (0.35 * s).toFixed(2) + ',' + (0.35 * s).toFixed(2) + ' 0 0 0 ' + (ix + inner - 0.35 * s).toFixed(2) + ',' + iy.toFixed(2) +
             'Z'
           );
 
@@ -265,9 +277,9 @@
       case 'rounded':
         return roundedRectPath(dx, dy, size, size, 0.78 * s, 0.78 * s, 0.78 * s, 0.78 * s);
       case 'diamond':
-        return diamondPath(cx, cy, size * 0.58);
+        return bowedDiamondPath(cx, cy, size * 0.52, 0.32);
       case 'star':
-        return starPath(cx, cy, size * 0.56, size * 0.43);
+        return starPath(cx, cy, size * 0.56, size * 0.45);
       case 'square':
       default:
         return roundedRectPath(dx, dy, size, size, 0, 0, 0, 0);
@@ -278,29 +290,40 @@
     var size = Number(baseSize) || 520;
     var frameStyle = (state.frame && state.frame.style) || 'none';
     var borderW = frameStyle === 'none' ? 0 : Math.round(((state.frame && state.frame.borderWidth) || 0) * (size / 520));
-    var quietModules = Math.max(0, Math.min(8, Number(state.quietZone) || 2));
+    var quietModules = Math.max(0, Math.min(10, Number(state.quietZone) || 2));
 
     var extraTop = 0;
     var extraBottom = 0;
     var framePad = 0;
 
-    if (frameStyle === 'simple') {
-      framePad = Math.round(size * 0.04) + borderW;
-    } else if (frameStyle === 'card') {
+    if (frameStyle === 'simple' || frameStyle === 'dashed-border') {
+      framePad = Math.round(size * 0.048) + borderW;
+    } else if (frameStyle === 'card' || frameStyle === 'double-border') {
       framePad = Math.round(size * 0.065) + borderW;
-    } else if (frameStyle === 'badge-bottom') {
+    } else if (frameStyle === 'badge-bottom' || frameStyle === 'banner-bottom') {
       framePad = Math.round(size * 0.05) + borderW;
       extraBottom = Math.round(size * 0.16);
-    } else if (frameStyle === 'banner-top') {
+    } else if (frameStyle === 'badge-top' || frameStyle === 'banner-top') {
+      framePad = Math.round(size * 0.05) + borderW;
+      extraTop = Math.round(size * 0.15);
+    } else if (frameStyle === 'banner-dual') {
       framePad = Math.round(size * 0.05) + borderW;
       extraTop = Math.round(size * 0.145);
-    } else if (frameStyle === 'polaroid') {
+      extraBottom = Math.round(size * 0.065);
+    } else if (frameStyle === 'polaroid' || frameStyle === 'ticket') {
       framePad = Math.round(size * 0.055) + borderW;
-      extraBottom = Math.round(size * 0.18);
-    } else if (frameStyle === 'rinjani-frame') {
+      extraBottom = Math.round(size * 0.185);
+    } else if (frameStyle === 'speech-bubble') {
+      framePad = Math.round(size * 0.055) + borderW;
+      extraBottom = Math.round(size * 0.21);
+    } else if (frameStyle === 'rinjani-frame' || frameStyle === 'neon-glow') {
       framePad = Math.round(size * 0.075) + borderW;
       extraBottom = Math.round(size * 0.17);
     }
+
+    var ctaSpacePct = Math.max(0.55, Math.min(1.6, ((state.frame && Number(state.frame.ctaSpace)) || 100) / 100));
+    if (extraTop > 0) extraTop = Math.round(extraTop * ctaSpacePct);
+    if (extraBottom > 0) extraBottom = Math.round(extraBottom * ctaSpacePct);
 
     var totalW = size;
     var totalH = size + extraTop + extraBottom;
@@ -460,6 +483,94 @@
       .replace(/"/g, '&quot;');
   }
 
+  function getFrameFontFamily(key) {
+    switch (key) {
+      case 'serif':
+        return 'Georgia, "Times New Roman", Times, serif';
+      case 'mono':
+        return 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      case 'rounded':
+        return '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+      case 'sans':
+      default:
+        return 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    }
+  }
+
+  var FRAME_ICONS_24 = {
+    qr: 'M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9 2h2v3h-2v-3zm4-4h3v3h-3v-3zm-4 0h3v3h-3v-3zm4 4h3v3h-3v-3z',
+    link: 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71 1.42 1.42 1.71-1.71a3 3 0 1 1 4.24 4.24l-3 3a3 3 0 0 1-4.24 0L10 13zm4-2a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71-1.41-1.41-1.71 1.71a3 3 0 0 1-4.24-4.24l3-3a3 3 0 0 1 4.24 0L14 11z',
+    wifi: 'M12 18.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zm-4.95-2.83l1.42 1.42a5 5 0 0 1 7.06 0l1.42-1.42a7 7 0 0 0-9.9 0zm-3.53-3.53l1.41 1.41a10 10 0 0 1 14.14 0l1.41-1.41a12 12 0 0 0-16.96 0zM1.4 8.6L2.8 10a15 15 0 0 1 18.4 0l1.4-1.4a17 17 0 0 0-21.2 0z',
+    whatsapp: 'M12 2a10 10 0 0 0-8.66 15l-1.2 4.38 4.49-1.18A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.08-1.12l-.29-.17-2.66.7.71-2.59-.19-.3A8 8 0 1 1 12 20zm4.4-5.95c-.24-.12-1.42-.7-1.64-.78s-.38-.12-.54.12-.62.78-.76.94-.28.18-.52.06a6.5 6.5 0 0 1-1.92-1.19 7.2 7.2 0 0 1-1.33-1.65c-.14-.24 0-.37.1-.49l.36-.42c.12-.14.16-.24.24-.4s.04-.3-.02-.42-.54-1.3-.74-1.78c-.2-.47-.4-.4-.54-.41h-.46a.9.9 0 0 0-.64.3 2.7 2.7 0 0 0-.84 2 4.7 4.7 0 0 0 .98 2.48 10.7 10.7 0 0 0 4.1 3.63c1.52.66 2.12.71 2.88.6a2.4 2.4 0 0 0 1.62-1.14 2 2 0 0 0 .14-1.14c-.06-.1-.22-.16-.46-.28z',
+    mail: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 3.2V18h16V7.2l-8 5-8-5zM12 10.6L19.4 6H4.6L12 10.6z',
+    location: 'M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'
+  };
+
+  function renderFrameIconSvg(iconId, x, y, size, color) {
+    var d = FRAME_ICONS_24[iconId];
+    if (!d) return '';
+    var s = size / 24;
+    return '<g transform="translate(' + x.toFixed(2) + ',' + y.toFixed(2) + ') scale(' + s.toFixed(4) + ')"><path d="' + d + '" fill="' + escapeXml(color) + '"/></g>';
+  }
+
+  function renderFrameIconCanvas(ctx, iconId, x, y, size, color) {
+    var d = FRAME_ICONS_24[iconId];
+    if (!d) return;
+    var s = size / 24;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.fillStyle = color;
+    ctx.fill(new Path2D(d));
+    ctx.restore();
+  }
+
+  function computeCtaPlacement(l, frame, scale) {
+    var w = l.width;
+    var h = l.height;
+    var bw = l.borderWidth;
+    var outerPad = frame.shadow ? Math.round(10 * scale) : 0;
+    var off = (Number(frame.ctaOffset) || 0) * scale;
+    var fs = l.frameStyle;
+
+    if (fs === 'badge-bottom' || fs === 'rinjani-frame' || fs === 'neon-glow' || fs === 'speech-bubble') {
+      var pillW = w * (fs === 'rinjani-frame' || fs === 'neon-glow' ? 0.68 : 0.74);
+      var baseH = Math.round((fs === 'speech-bubble' ? 48 : 54) * scale);
+      var pillH = Math.min(baseH, l.extraBottom * (fs === 'speech-bubble' ? 0.56 : 0.78));
+      var baseY = fs === 'speech-bubble'
+        ? h - l.extraBottom + Math.round(6 * scale)
+        : h - l.extraBottom + (l.extraBottom - pillH) / 2 - Math.round(14 * scale);
+      var minY = outerPad + bw + Math.round(4 * scale);
+      var maxY = h - outerPad - bw - pillH - (fs === 'rinjani-frame' || fs === 'neon-glow' ? Math.round(11 * scale) : Math.round(4 * scale));
+      var pillY = Math.max(minY, Math.min(maxY, baseY + off));
+      return { kind: 'pill', x: (w - pillW) / 2, y: pillY, w: pillW, h: pillH, r: pillH / 2, weight: '800' };
+    }
+    if (fs === 'badge-top') {
+      var tpW = w * 0.72;
+      var tpH = Math.min(Math.round(52 * scale), l.extraTop * 0.72);
+      var tpY = Math.max(outerPad + bw + Math.round(4 * scale), Math.round(14 * scale) + bw + off);
+      return { kind: 'pill', x: (w - tpW) / 2, y: tpY, w: tpW, h: tpH, r: tpH / 2, weight: '800' };
+    }
+    if (fs === 'banner-top' || fs === 'banner-dual') {
+      var bPad = Math.round(16 * scale) + bw;
+      var bH = Math.min(Math.round(56 * scale), l.extraTop * 0.74);
+      var bY = Math.max(outerPad + bw + Math.round(4 * scale), Math.round(14 * scale) + bw + off);
+      return { kind: 'banner', x: bPad, y: bY, w: w - bPad * 2, h: bH, weight: '800' };
+    }
+    if (fs === 'banner-bottom') {
+      var bbPad = Math.round(16 * scale) + bw;
+      var bbH = Math.min(Math.round(56 * scale), l.extraBottom * 0.74);
+      var bbBase = h - l.extraBottom + (l.extraBottom - bbH) / 2 - Math.round(12 * scale);
+      var bbY = Math.min(h - outerPad - bw - bbH - Math.round(4 * scale), bbBase + off);
+      return { kind: 'banner', x: bbPad, y: bbY, w: w - bbPad * 2, h: bbH, weight: '800' };
+    }
+    if (fs === 'polaroid' || fs === 'ticket') {
+      var capY = Math.min(h - outerPad - bw - Math.round(12 * scale), h - l.extraBottom * 0.50 + off);
+      return { kind: 'text', cy: capY, weight: '700' };
+    }
+    return null;
+  }
+
   function buildSvgString(matrix, state, baseSize) {
     var scene = buildSceneGeometry(matrix, state, baseSize);
     var l = scene.layout;
@@ -561,20 +672,52 @@
       var fy = outerPad + bw / 2;
       var fw = w - outerPad * 2 - bw;
       var fh = h - outerPad * 2 - bw;
+      var accentCol = frame.accentColor || '#F28C18';
 
-      parts.push(
-        '<rect x="' + fx.toFixed(2) + '" y="' + fy.toFixed(2) + '" width="' + fw.toFixed(2) + '" height="' + fh.toFixed(2) +
-        '" rx="' + radius.toFixed(2) + '" ry="' + radius.toFixed(2) + '" fill="' + escapeXml(frameBgColor) + '"' +
-        (bw > 0 ? ' stroke="' + escapeXml(frameColor) + '" stroke-width="' + bw + '"' : '') + shadowAttr + '/>'
-      );
+      if (l.frameStyle === 'speech-bubble') {
+        var tailH = Math.round(24 * scale);
+        var boxH = fh - tailH;
+        parts.push(
+          '<rect x="' + fx.toFixed(2) + '" y="' + fy.toFixed(2) + '" width="' + fw.toFixed(2) + '" height="' + boxH.toFixed(2) +
+          '" rx="' + radius.toFixed(2) + '" ry="' + radius.toFixed(2) + '" fill="' + escapeXml(frameBgColor) + '"' +
+          (bw > 0 ? ' stroke="' + escapeXml(frameColor) + '" stroke-width="' + bw + '"' : '') + shadowAttr + '/>'
+        );
+        var tx = w / 2;
+        var ty = fy + boxH - 1;
+        var tw = Math.round(18 * scale);
+        parts.push(
+          '<polygon points="' + (tx - tw) + ',' + ty + ' ' + (tx + tw) + ',' + ty + ' ' + tx + ',' + (ty + tailH) +
+          '" fill="' + escapeXml(frameColor) + '"/>'
+        );
+      } else {
+        var dashAttr = l.frameStyle === 'dashed-border' ? ' stroke-dasharray="' + Math.round(14 * scale) + ' ' + Math.round(9 * scale) + '"' : '';
+        parts.push(
+          '<rect x="' + fx.toFixed(2) + '" y="' + fy.toFixed(2) + '" width="' + fw.toFixed(2) + '" height="' + fh.toFixed(2) +
+          '" rx="' + radius.toFixed(2) + '" ry="' + radius.toFixed(2) + '" fill="' + escapeXml(frameBgColor) + '"' +
+          (bw > 0 ? ' stroke="' + escapeXml(frameColor) + '" stroke-width="' + bw + '"' + dashAttr : '') + shadowAttr + '/>'
+        );
+      }
 
-      if (l.frameStyle === 'rinjani-frame') {
+      if (l.frameStyle === 'rinjani-frame' || l.frameStyle === 'double-border' || l.frameStyle === 'neon-glow') {
         var inset = outerPad + bw + Math.round(7 * scale);
         var innerR = Math.max(0, radius - 6 * scale);
+        var ringCol = l.frameStyle === 'double-border' ? (frame.accentColor || frameColor) : accentCol;
+        var ringW = l.frameStyle === 'neon-glow' ? Math.max(3, Math.round(5 * scale)) : Math.max(2, Math.round(3 * scale));
         parts.push(
           '<rect x="' + inset.toFixed(2) + '" y="' + inset.toFixed(2) + '" width="' + (w - inset * 2).toFixed(2) + '" height="' + (h - inset * 2).toFixed(2) +
-          '" rx="' + innerR.toFixed(2) + '" ry="' + innerR.toFixed(2) + '" fill="none" stroke="#F28C18" stroke-width="' + Math.max(2, Math.round(3 * scale)) + '"/>'
+          '" rx="' + innerR.toFixed(2) + '" ry="' + innerR.toFixed(2) + '" fill="none" stroke="' + escapeXml(ringCol) + '" stroke-width="' + ringW + '"/>'
         );
+      }
+
+      if (l.frameStyle === 'ticket') {
+        var divY = h - l.extraBottom * 0.92;
+        var notchR = Math.round(14 * scale);
+        parts.push(
+          '<line x1="' + (fx + notchR) + '" y1="' + divY.toFixed(2) + '" x2="' + (fx + fw - notchR) + '" y2="' + divY.toFixed(2) +
+          '" stroke="' + escapeXml(frameColor) + '" stroke-width="' + Math.max(2, Math.round(2.5 * scale)) + '" stroke-dasharray="' + Math.round(8 * scale) + ' ' + Math.round(6 * scale) + '"/>'
+        );
+        parts.push('<circle cx="' + fx.toFixed(2) + '" cy="' + divY.toFixed(2) + '" r="' + notchR + '" fill="' + escapeXml(frameColor) + '"/>');
+        parts.push('<circle cx="' + (fx + fw).toFixed(2) + '" cy="' + divY.toFixed(2) + '" r="' + notchR + '" fill="' + escapeXml(frameColor) + '"/>');
       }
 
       // QR internal background inside qrArea
@@ -626,51 +769,58 @@
         );
       }
 
+      var preserveMode = state.logo.fit === 'contain' ? 'xMidYMid meet' : 'xMidYMid slice';
       parts.push(
         '<image x="' + lb2.x.toFixed(2) + '" y="' + lb2.y.toFixed(2) +
         '" width="' + lb2.w.toFixed(2) + '" height="' + lb2.h.toFixed(2) +
         '" href="' + escapeXml(state.logo.imageUrl) +
-        '" preserveAspectRatio="xMidYMid slice" clip-path="url(#qr-logo-clip)" opacity="' + logoOpacity.toFixed(2) + '"/>'
+        '" preserveAspectRatio="' + preserveMode + '" clip-path="url(#qr-logo-clip)" opacity="' + logoOpacity.toFixed(2) + '"/>'
       );
     }
 
     // Frame Banner / Badge / Caption
-    if (l.frameStyle === 'badge-bottom' || l.frameStyle === 'rinjani-frame') {
-      var pillW = w * (l.frameStyle === 'rinjani-frame' ? 0.68 : 0.74);
-      var pillH = l.extraBottom * 0.66;
-      var pillX = (w - pillW) / 2;
-      var pillY = h - l.extraBottom + (l.extraBottom - pillH) / 2 - Math.round(10 * scale);
-      var pillFill = l.frameStyle === 'rinjani-frame' ? '#081C4C' : frameColor;
-      var pillTextFill = l.frameStyle === 'rinjani-frame' ? '#FFFFFF' : frameTextColor;
-      parts.push(
-        '<rect x="' + pillX.toFixed(2) + '" y="' + pillY.toFixed(2) + '" width="' + pillW.toFixed(2) + '" height="' + pillH.toFixed(2) +
-        '" rx="' + (pillH / 2).toFixed(2) + '" fill="' + escapeXml(pillFill) + '"/>'
-      );
-      parts.push(
-        '<text x="' + (w / 2).toFixed(2) + '" y="' + (pillY + pillH / 2 + frameFontSize * 0.34).toFixed(2) +
-        '" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-weight="800" font-size="' + frameFontSize +
-        '" letter-spacing="1.4" fill="' + escapeXml(pillTextFill) + '">' + escapeXml(frameText) + '</text>'
-      );
-    } else if (l.frameStyle === 'banner-top') {
-      var bPad = Math.round(16 * scale) + bw;
-      var bH = l.extraTop * 0.72;
-      var bY = Math.round(14 * scale) + bw;
-      parts.push(
-        '<rect x="' + bPad.toFixed(2) + '" y="' + bY.toFixed(2) + '" width="' + (w - bPad * 2).toFixed(2) + '" height="' + bH.toFixed(2) +
-        '" rx="' + Math.max(6, radius * 0.5).toFixed(2) + '" fill="' + escapeXml(frameColor) + '"/>'
-      );
-      parts.push(
-        '<text x="' + (w / 2).toFixed(2) + '" y="' + (bY + bH / 2 + frameFontSize * 0.34).toFixed(2) +
-        '" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-weight="800" font-size="' + frameFontSize +
-        '" letter-spacing="1.4" fill="' + escapeXml(frameTextColor) + '">' + escapeXml(frameText) + '</text>'
-      );
-    } else if (l.frameStyle === 'polaroid') {
-      var capY = h - l.extraBottom * 0.45;
-      parts.push(
-        '<text x="' + (w / 2).toFixed(2) + '" y="' + capY.toFixed(2) +
-        '" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-weight="700" font-size="' + frameFontSize +
-        '" letter-spacing="0.8" fill="' + escapeXml(frameColor) + '">' + escapeXml(frameText) + '</text>'
-      );
+    var fontStack = getFrameFontFamily(frame.fontFamily);
+    var frameIcon = frame.icon && frame.icon !== 'none' && FRAME_ICONS_24[frame.icon] ? frame.icon : null;
+    var iconSize = frameFontSize * 1.05;
+    var iconGap = frameIcon ? frameFontSize * 0.42 : 0;
+    var approxTextW = frameText.length * frameFontSize * 0.62;
+    var totalCaptionW = (frameIcon ? iconSize + iconGap : 0) + approxTextW;
+    var textOffsetX = frameIcon ? (iconSize + iconGap) / 2 : 0;
+    var cta = computeCtaPlacement(l, frame, scale);
+
+    if (cta) {
+      if (cta.kind === 'pill' || cta.kind === 'banner') {
+        var boxR = cta.kind === 'pill' ? cta.r : Math.max(6, radius * 0.5);
+        parts.push(
+          '<rect x="' + cta.x.toFixed(2) + '" y="' + cta.y.toFixed(2) + '" width="' + cta.w.toFixed(2) + '" height="' + cta.h.toFixed(2) +
+          '" rx="' + boxR.toFixed(2) + '" fill="' + escapeXml(frameColor) + '"/>'
+        );
+        if (frameIcon) {
+          parts.push(renderFrameIconSvg(frameIcon, w / 2 - totalCaptionW / 2, cta.y + (cta.h - iconSize) / 2, iconSize, frameTextColor));
+        }
+        parts.push(
+          '<text x="' + (w / 2 + textOffsetX).toFixed(2) + '" y="' + (cta.y + cta.h / 2 + frameFontSize * 0.34).toFixed(2) +
+          '" text-anchor="middle" font-family="' + escapeXml(fontStack) + '" font-weight="' + cta.weight + '" font-size="' + frameFontSize +
+          '" letter-spacing="1.4" fill="' + escapeXml(frameTextColor) + '">' + escapeXml(frameText) + '</text>'
+        );
+        if (l.frameStyle === 'banner-dual') {
+          var barH = Math.max(8, l.extraBottom * 0.48);
+          var barY = h - l.extraBottom + Math.round(4 * scale);
+          parts.push(
+            '<rect x="' + cta.x.toFixed(2) + '" y="' + barY.toFixed(2) + '" width="' + cta.w.toFixed(2) + '" height="' + barH.toFixed(2) +
+            '" rx="' + (barH / 2).toFixed(2) + '" fill="' + escapeXml(frame.accentColor || '#F28C18') + '"/>'
+          );
+        }
+      } else if (cta.kind === 'text') {
+        if (frameIcon) {
+          parts.push(renderFrameIconSvg(frameIcon, w / 2 - totalCaptionW / 2, cta.cy - iconSize * 0.5, iconSize, frameColor));
+        }
+        parts.push(
+          '<text x="' + (w / 2 + textOffsetX).toFixed(2) + '" y="' + (cta.cy + frameFontSize * 0.34).toFixed(2) +
+          '" text-anchor="middle" font-family="' + escapeXml(fontStack) + '" font-weight="' + cta.weight + '" font-size="' + frameFontSize +
+          '" letter-spacing="0.8" fill="' + escapeXml(frameColor) + '">' + escapeXml(frameText) + '</text>'
+        );
+      }
     }
 
     parts.push('</svg>');
@@ -750,32 +900,86 @@
       var fy = outerPad + bw / 2;
       var fw = w - outerPad * 2 - bw;
       var fh = h - outerPad * 2 - bw;
+      var accentColC = frame.accentColor || '#F28C18';
 
-      ctx.save();
-      if (frame.shadow) {
-        ctx.shadowColor = 'rgba(8, 28, 76, 0.14)';
-        ctx.shadowBlur = 18 * scale;
-        ctx.shadowOffsetY = 6 * scale;
-      }
-      drawRoundedRectCanvas(ctx, fx, fy, fw, fh, radius);
-      ctx.fillStyle = frameBgColor;
-      ctx.fill();
-      ctx.restore();
-
-      if (bw > 0) {
+      if (l.frameStyle === 'speech-bubble') {
+        var tailHC = Math.round(24 * scale);
+        var boxHC = fh - tailHC;
+        ctx.save();
+        if (frame.shadow) {
+          ctx.shadowColor = 'rgba(8, 28, 76, 0.14)';
+          ctx.shadowBlur = 18 * scale;
+          ctx.shadowOffsetY = 6 * scale;
+        }
+        drawRoundedRectCanvas(ctx, fx, fy, fw, boxHC, radius);
+        ctx.fillStyle = frameBgColor;
+        ctx.fill();
+        ctx.restore();
+        if (bw > 0) {
+          drawRoundedRectCanvas(ctx, fx, fy, fw, boxHC, radius);
+          ctx.strokeStyle = frameColor;
+          ctx.lineWidth = bw;
+          ctx.stroke();
+        }
+        var txC = w / 2;
+        var tyC = fy + boxHC - 1;
+        var twC = Math.round(18 * scale);
+        ctx.beginPath();
+        ctx.moveTo(txC - twC, tyC);
+        ctx.lineTo(txC + twC, tyC);
+        ctx.lineTo(txC, tyC + tailHC);
+        ctx.closePath();
+        ctx.fillStyle = frameColor;
+        ctx.fill();
+      } else {
+        ctx.save();
+        if (frame.shadow) {
+          ctx.shadowColor = 'rgba(8, 28, 76, 0.14)';
+          ctx.shadowBlur = 18 * scale;
+          ctx.shadowOffsetY = 6 * scale;
+        }
         drawRoundedRectCanvas(ctx, fx, fy, fw, fh, radius);
-        ctx.strokeStyle = frameColor;
-        ctx.lineWidth = bw;
-        ctx.stroke();
+        ctx.fillStyle = frameBgColor;
+        ctx.fill();
+        ctx.restore();
+
+        if (bw > 0) {
+          ctx.save();
+          if (l.frameStyle === 'dashed-border') {
+            ctx.setLineDash([Math.round(14 * scale), Math.round(9 * scale)]);
+          }
+          drawRoundedRectCanvas(ctx, fx, fy, fw, fh, radius);
+          ctx.strokeStyle = frameColor;
+          ctx.lineWidth = bw;
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
-      if (l.frameStyle === 'rinjani-frame') {
+      if (l.frameStyle === 'rinjani-frame' || l.frameStyle === 'double-border' || l.frameStyle === 'neon-glow') {
         var inset = outerPad + bw + Math.round(7 * scale);
         var innerR = Math.max(0, radius - 6 * scale);
         drawRoundedRectCanvas(ctx, inset, inset, w - inset * 2, h - inset * 2, innerR);
-        ctx.strokeStyle = '#F28C18';
-        ctx.lineWidth = Math.max(2, Math.round(3 * scale));
+        ctx.strokeStyle = l.frameStyle === 'double-border' ? (frame.accentColor || frameColor) : accentColC;
+        ctx.lineWidth = l.frameStyle === 'neon-glow' ? Math.max(3, Math.round(5 * scale)) : Math.max(2, Math.round(3 * scale));
         ctx.stroke();
+      }
+
+      if (l.frameStyle === 'ticket') {
+        var divYC = h - l.extraBottom * 0.92;
+        var notchRC = Math.round(14 * scale);
+        ctx.save();
+        ctx.setLineDash([Math.round(8 * scale), Math.round(6 * scale)]);
+        ctx.strokeStyle = frameColor;
+        ctx.lineWidth = Math.max(2, Math.round(2.5 * scale));
+        ctx.beginPath();
+        ctx.moveTo(fx + notchRC, divYC);
+        ctx.lineTo(fx + fw - notchRC, divYC);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = frameColor;
+        ctx.beginPath(); ctx.arc(fx, divYC, notchRC, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(fx + fw, divYC, notchRC, 0, Math.PI * 2); ctx.fill();
       }
 
       if (bgStyle && bgStyle !== frameBgColor) {
@@ -826,7 +1030,7 @@
       ctx.clip();
       ctx.globalAlpha = logoOpacity;
 
-      // cover-fit center crop like preserveAspectRatio="xMidYMid slice"
+      // cover-fit or contain-fit inside lb
       var iw = loadedLogoImg.naturalWidth || loadedLogoImg.width || lb.w;
       var ih = loadedLogoImg.naturalHeight || loadedLogoImg.height || lb.h;
       var imgRatio = iw / ih;
@@ -835,12 +1039,13 @@
       var drawH = lb.h;
       var dx = lb.x;
       var dy = lb.y;
-      if (imgRatio > boxRatio) {
-        drawW = lb.h * imgRatio;
-        dx = lb.x - (drawW - lb.w) / 2;
-      } else if (imgRatio < boxRatio) {
+      var isContain = state.logo.fit === 'contain';
+      if (isContain ? (imgRatio > boxRatio) : (imgRatio < boxRatio)) {
         drawH = lb.w / imgRatio;
-        dy = lb.y - (drawH - lb.h) / 2;
+        dy = lb.y + (lb.h - drawH) / 2;
+      } else if (isContain ? (imgRatio < boxRatio) : (imgRatio > boxRatio)) {
+        drawW = lb.h * imgRatio;
+        dx = lb.x + (lb.w - drawW) / 2;
       }
       ctx.drawImage(loadedLogoImg, dx, dy, drawW, drawH);
       ctx.restore();
@@ -853,41 +1058,44 @@
       }
     }
 
-    // Frame text & banners
-    if (l.frameStyle === 'badge-bottom' || l.frameStyle === 'rinjani-frame') {
-      var pillW = w * (l.frameStyle === 'rinjani-frame' ? 0.68 : 0.74);
-      var pillH = l.extraBottom * 0.66;
-      var pillX = (w - pillW) / 2;
-      var pillY = h - l.extraBottom + (l.extraBottom - pillH) / 2 - Math.round(10 * scale);
-      var pillFill = l.frameStyle === 'rinjani-frame' ? '#081C4C' : frameColor;
-      var pillTextFill = l.frameStyle === 'rinjani-frame' ? '#FFFFFF' : frameTextColor;
-      drawRoundedRectCanvas(ctx, pillX, pillY, pillW, pillH, pillH / 2);
-      ctx.fillStyle = pillFill;
-      ctx.fill();
-      ctx.fillStyle = pillTextFill;
-      ctx.font = '800 ' + frameFontSize + 'px system-ui, -apple-system, "Segoe UI", sans-serif';
-      ctx.textAlign = 'center';
+    // Frame text, font & icon
+    var fontStackC = getFrameFontFamily(frame.fontFamily);
+    var frameIconC = frame.icon && frame.icon !== 'none' && FRAME_ICONS_24[frame.icon] ? frame.icon : null;
+    var iconSizeC = frameFontSize * 1.05;
+    var iconGapC = frameIconC ? frameFontSize * 0.42 : 0;
+
+    function drawCaptionWithIcon(centerY, weight, color) {
+      ctx.fillStyle = color;
+      ctx.font = weight + ' ' + frameFontSize + 'px ' + fontStackC;
       ctx.textBaseline = 'middle';
-      ctx.fillText(frameText, w / 2, pillY + pillH / 2 + 1);
-    } else if (l.frameStyle === 'banner-top') {
-      var bPad = Math.round(16 * scale) + bw;
-      var bH = l.extraTop * 0.72;
-      var bY = Math.round(14 * scale) + bw;
-      drawRoundedRectCanvas(ctx, bPad, bY, w - bPad * 2, bH, Math.max(6, radius * 0.5));
-      ctx.fillStyle = frameColor;
-      ctx.fill();
-      ctx.fillStyle = frameTextColor;
-      ctx.font = '800 ' + frameFontSize + 'px system-ui, -apple-system, "Segoe UI", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(frameText, w / 2, bY + bH / 2 + 1);
-    } else if (l.frameStyle === 'polaroid') {
-      var capY = h - l.extraBottom * 0.52;
-      ctx.fillStyle = frameColor;
-      ctx.font = '700 ' + frameFontSize + 'px system-ui, -apple-system, "Segoe UI", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(frameText, w / 2, capY);
+      var textW = ctx.measureText(frameText).width;
+      var totalW = (frameIconC ? iconSizeC + iconGapC : 0) + textW;
+      var startX = w / 2 - totalW / 2;
+      if (frameIconC) {
+        renderFrameIconCanvas(ctx, frameIconC, startX, centerY - iconSizeC / 2, iconSizeC, color);
+      }
+      ctx.textAlign = 'left';
+      ctx.fillText(frameText, startX + (frameIconC ? iconSizeC + iconGapC : 0), centerY + 1);
+    }
+
+    var ctaC = computeCtaPlacement(l, frame, scale);
+    if (ctaC) {
+      if (ctaC.kind === 'pill' || ctaC.kind === 'banner') {
+        var boxRC = ctaC.kind === 'pill' ? ctaC.r : Math.max(6, radius * 0.5);
+        drawRoundedRectCanvas(ctx, ctaC.x, ctaC.y, ctaC.w, ctaC.h, boxRC);
+        ctx.fillStyle = frameColor;
+        ctx.fill();
+        drawCaptionWithIcon(ctaC.y + ctaC.h / 2, ctaC.weight, frameTextColor);
+        if (l.frameStyle === 'banner-dual') {
+          var barHC = Math.max(8, l.extraBottom * 0.48);
+          var barYC = h - l.extraBottom + Math.round(4 * scale);
+          drawRoundedRectCanvas(ctx, ctaC.x, barYC, ctaC.w, barHC, barHC / 2);
+          ctx.fillStyle = frame.accentColor || '#F28C18';
+          ctx.fill();
+        }
+      } else if (ctaC.kind === 'text') {
+        drawCaptionWithIcon(ctaC.cy, ctaC.weight, frameColor);
+      }
     }
 
     return scene;

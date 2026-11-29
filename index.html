@@ -2,8 +2,10 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=1280" />
   <title>Rinjani QR Studio — Offline QR Code Generator</title>
+  <link rel="icon" type="image/x-icon" href="assets/logo.ico" />
+  <link rel="shortcut icon" type="image/x-icon" href="assets/logo.ico" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -18,8 +20,18 @@
       </div>
 
       <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost btn-compact" id="btn-undo" title="Undo (Ctrl+Z)" disabled>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+        </button>
+        <button type="button" class="btn btn-ghost btn-compact" id="btn-redo" title="Redo (Ctrl+Y)" disabled>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+        </button>
+        <button type="button" class="btn btn-ghost" id="btn-open-batch">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span data-i18n="btnBatch">Batch QR</span>
+        </button>
         <button type="button" class="btn btn-ghost" id="btn-open-presets">
-          <span class="icon">★</span>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
           <span data-i18n="btnPresets">Preset Tersimpan</span>
         </button>
         <label class="btn btn-ghost file-btn">
@@ -33,16 +45,16 @@
     </div>
   </header>
 
-  <main class="studio-layout">
+  <main class="studio-layout" id="studio-main">
     <!-- Left Controls Panel -->
     <section class="controls-panel" aria-label="QR Configuration">
       <nav class="tab-bar" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="content" data-i18n="tabContent">Konten</button>
-        <button type="button" class="tab-btn" data-tab="shapes" data-i18n="tabShapes">Bentuk</button>
-        <button type="button" class="tab-btn" data-tab="colors" data-i18n="tabColors">Warna</button>
-        <button type="button" class="tab-btn" data-tab="logo" data-i18n="tabLogo">Logo Tengah</button>
-        <button type="button" class="tab-btn" data-tab="border" data-i18n="tabBorder">Border &amp; Frame</button>
-        <button type="button" class="tab-btn" data-tab="advanced" data-i18n="tabAdvanced">Lanjutan</button>
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-content" data-tab="content" data-i18n="tabContent">Konten</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-shapes" data-tab="shapes" data-i18n="tabShapes">Bentuk</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-colors" data-tab="colors" data-i18n="tabColors">Warna</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-logo" data-tab="logo" data-i18n="tabLogo">Logo Tengah</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-border" data-tab="border" data-i18n="tabBorder">Border &amp; Frame</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-advanced" data-tab="advanced" data-i18n="tabAdvanced">Lanjutan</button>
       </nav>
 
       <!-- TAB 1: CONTENT -->
@@ -362,13 +374,13 @@
         <div class="card">
           <h2 class="section-title" data-i18n="secLogoSource">Pilih Sumber Gambar Tengah</h2>
           <div class="logo-source-grid" id="logo-source-grid">
-            <button type="button" class="logo-card active" data-logo="academy">
+            <button type="button" class="logo-card" data-logo="academy">
               <img id="thumb-logo-academy" alt="Rinjani Academy" />
               <span data-i18n="logoAcademy">Rinjani Academy</span>
             </button>
-            <button type="button" class="logo-card" data-logo="scholars">
-              <img id="thumb-logo-scholars" alt="Rinjani R" />
-              <span data-i18n="logoScholars">Rinjani "R"</span>
+            <button type="button" class="logo-card active" data-logo="scholars">
+              <img id="thumb-logo-scholars" alt="Rinjani Scholars" />
+              <span data-i18n="logoScholars">Rinjani Scholars</span>
             </button>
             <button type="button" class="logo-card" data-logo="upload">
               <div class="logo-placeholder-icon">
@@ -404,6 +416,12 @@
             <button type="button" data-lshape="rounded" class="active" data-i18n="logoShapeRounded">Rounded</button>
             <button type="button" data-lshape="circle" data-i18n="logoShapeCircle">Lingkaran</button>
             <button type="button" data-lshape="squircle" data-i18n="logoShapeSquircle">Squircle</button>
+          </div>
+
+          <div class="field-label-block mt-12" data-i18n="lblLogoFit">Penyesuaian Rasio Gambar</div>
+          <div class="segmented" id="logo-fit-seg">
+            <button type="button" data-lfit="cover" class="active" data-i18n="logoFitCover">Fill (Crop)</button>
+            <button type="button" data-lfit="contain" data-i18n="logoFitContain">Fit (Utuh)</button>
           </div>
 
           <div class="grid-2 mt-12">
@@ -478,7 +496,7 @@
               <span data-i18n="lblQuietZone">Margin Dalam (Quiet Zone)</span>
               <strong id="quiet-zone-val">2</strong>
             </div>
-            <input type="range" id="quiet-zone" min="0" max="6" value="2" />
+            <input type="range" id="quiet-zone" min="0" max="10" value="2" />
           </label>
 
           <div class="field-label-block mt-12" data-i18n="lblFrameStyle">Gaya Border / Frame</div>
@@ -491,14 +509,14 @@
                   <span data-i18n="lblFrameBorderWidth">Ketebalan Border</span>
                   <strong id="frame-bw-val">4px</strong>
                 </div>
-                <input type="range" id="frame-border-w" min="0" max="24" value="4" />
+                <input type="range" id="frame-border-w" min="0" max="32" value="4" />
               </label>
               <label class="range-field">
                 <div class="range-header">
                   <span data-i18n="lblFrameRadius">Radius Sudut Frame</span>
                   <strong id="frame-rad-val">24px</strong>
                 </div>
-                <input type="range" id="frame-radius" min="0" max="56" value="24" />
+                <input type="range" id="frame-radius" min="0" max="64" value="24" />
               </label>
             </div>
 
@@ -515,6 +533,16 @@
                 <div class="color-input-wrap">
                   <input type="color" id="frame-bg-color" value="#FFFFFF" />
                   <span class="hex-tag" id="frame-bg-hex">#FFFFFF</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="color-row mt-8" id="frame-accent-wrap">
+              <label class="color-field">
+                <span data-i18n="lblFrameAccentColor">Warna Aksen Bingkai</span>
+                <div class="color-input-wrap">
+                  <input type="color" id="frame-accent-color" value="#F28C18" />
+                  <span class="hex-tag" id="frame-accent-hex">#F28C18</span>
                 </div>
               </label>
             </div>
@@ -546,6 +574,45 @@
                 <strong id="frame-fs-val">22px</strong>
               </div>
               <input type="range" id="frame-font-size" min="14" max="34" value="22" />
+            </label>
+          </div>
+          <div class="grid-2 mt-12">
+            <label class="field">
+              <span data-i18n="lblFrameFontFamily">Gaya Huruf</span>
+              <select id="frame-font-family">
+                <option value="sans" data-i18n="fontSans">Modern Sans</option>
+                <option value="serif" data-i18n="fontSerif">Elegan Serif</option>
+                <option value="rounded" data-i18n="fontRounded">Rounded</option>
+                <option value="mono" data-i18n="fontMono">Monospace</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-i18n="lblFrameIcon">Ikon Label</span>
+              <select id="frame-icon">
+                <option value="none" data-i18n="iconNone">Tanpa Ikon</option>
+                <option value="qr" data-i18n="iconQr">QR</option>
+                <option value="link" data-i18n="iconLink">Tautan</option>
+                <option value="wifi" data-i18n="iconWifi">Wi-Fi</option>
+                <option value="whatsapp" data-i18n="iconWhatsapp">WhatsApp</option>
+                <option value="mail" data-i18n="iconMail">Email</option>
+                <option value="location" data-i18n="iconLocation">Lokasi</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid-2 mt-12">
+            <label class="range-field">
+              <div class="range-header">
+                <span data-i18n="lblCtaOffset">Jarak Posisi CTA</span>
+                <strong id="frame-cta-off-val">0px</strong>
+              </div>
+              <input type="range" id="frame-cta-offset" min="-30" max="30" value="0" />
+            </label>
+            <label class="range-field">
+              <div class="range-header">
+                <span data-i18n="lblCtaSpace">Ruang Area CTA</span>
+                <strong id="frame-cta-space-val">100%</strong>
+              </div>
+              <input type="range" id="frame-cta-space" min="55" max="160" value="100" />
             </label>
           </div>
         </div>
@@ -613,15 +680,24 @@
 
         <div class="export-grid">
           <button type="button" class="btn btn-primary" id="btn-dl-png">
-            <span>⬇</span> <span data-i18n="btnDownloadPng">Unduh PNG</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="btnDownloadPng">Unduh PNG</span>
           </button>
           <button type="button" class="btn btn-accent" id="btn-dl-svg">
-            <span>◈</span> <span data-i18n="btnDownloadSvg">Unduh SVG</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 22 12 12 22 2 12"/></svg>
+            <span data-i18n="btnDownloadSvg">Unduh SVG</span>
           </button>
           <button type="button" class="btn btn-secondary" id="btn-dl-jpg" data-i18n="btnDownloadJpg">Unduh JPG</button>
           <button type="button" class="btn btn-secondary" id="btn-dl-webp" data-i18n="btnDownloadWebp">Unduh WebP</button>
           <button type="button" class="btn btn-outline" id="btn-copy-png" data-i18n="btnCopyPng">Salin Gambar</button>
-          <button type="button" class="btn btn-outline" id="btn-print" data-i18n="btnPrint">Cetak</button>
+          <div class="print-combo">
+            <select id="print-layout-select" aria-label="Print layout">
+              <option value="1" data-i18n="printSingle">1× Tunggal</option>
+              <option value="4" data-i18n="printGrid4">4× Stiker (A4)</option>
+              <option value="9" data-i18n="printGrid9">9× Stiker (A4)</option>
+            </select>
+            <button type="button" class="btn btn-outline" id="btn-print" data-i18n="btnPrint">Cetak</button>
+          </div>
         </div>
 
         <details class="payload-details">
@@ -632,12 +708,25 @@
     </aside>
   </main>
 
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span data-i18n="footerCredit">Dibuat dan dikelola oleh</span>
+      <a class="footer-ig-link" href="https://www.instagram.com/rinjani.scholars/" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        <span>Rinjani Scholars</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- Multi-up Print Sheet (visible only in @media print when active) -->
+  <section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
+
   <!-- Saved Presets Modal -->
-  <div class="modal-backdrop hidden" id="presets-modal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop hidden" id="presets-modal" role="dialog" aria-modal="true" aria-labelledby="presets-modal-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 data-i18n="presetsTitle">Preset Gaya Tersimpan</h3>
-        <button type="button" class="btn-icon" id="btn-close-presets">✕</button>
+        <h3 id="presets-modal-title" data-i18n="presetsTitle">Preset Gaya Tersimpan</h3>
+        <button type="button" class="btn-icon" id="btn-close-presets" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <div class="save-preset-row">
@@ -649,6 +738,42 @@
     </div>
   </div>
 
+  <!-- Batch QR Modal -->
+  <div class="modal-backdrop hidden" id="batch-modal" role="dialog" aria-modal="true" aria-labelledby="batch-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 id="batch-modal-title" data-i18n="batchTitle">Generator QR Massal (Batch)</h3>
+        <button type="button" class="btn-icon" id="btn-close-batch" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint mt-0" data-i18n="batchDesc">Masukkan satu item per baris (URL/teks, atau format "Label, URL" / CSV). Semua QR memakai gaya studio saat ini.</p>
+        <div class="batch-toolbar">
+          <label class="btn btn-secondary file-btn">
+            <span data-i18n="batchImportCsv">Muat File CSV / TXT</span>
+            <input type="file" id="batch-file-input" accept=".csv,.txt,text/csv,text/plain" hidden />
+          </label>
+          <div class="batch-fmt">
+            <span data-i18n="batchFormatLabel">Format File ZIP</span>
+            <select id="batch-format">
+              <option value="png">PNG</option>
+              <option value="svg">SVG</option>
+            </select>
+          </div>
+          <span class="batch-count" id="batch-count-text"></span>
+        </div>
+        <label class="field mt-8">
+          <span data-i18n="batchInputLabel">Daftar Data / Impor CSV</span>
+          <textarea id="batch-textarea" rows="7" placeholder="Rinjani Scholars, https://rinjanischolars.or.id&#10;Pendaftaran, https://rinjanischolars.or.id/daftar&#10;Instagram, https://instagram.com/rinjanischolars"></textarea>
+        </label>
+        <div class="batch-preview-grid" id="batch-preview-grid"></div>
+        <div class="batch-actions">
+          <button type="button" class="btn btn-primary" id="btn-batch-zip" data-i18n="batchGenerateZip">Unduh ZIP</button>
+          <button type="button" class="btn btn-outline" id="btn-batch-print" data-i18n="batchPrintSheet">Cetak Lembar A4</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast hidden" id="toast"></div>
 
   <!-- Vendored Offline Libraries + App Scripts -->
@@ -656,6 +781,7 @@
   <script defer src="lib/qrcode-utf8.js"></script>
   <script defer src="lib/jsqr.js"></script>
   <script defer src="js/logo-assets.js"></script>
+  <script defer src="js/zip-builder.js"></script>
   <script defer src="js/i18n.js"></script>
   <script defer src="js/payloads.js"></script>
   <script defer src="js/qr-renderer.js"></script>
