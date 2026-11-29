@@ -53,7 +53,7 @@
       })(),
       contentType: 'url',
       fields: {
-        url: 'https://rinjaniacademy.id',
+        url: 'https://rinjanischolars.or.id',
         text: '',
         ssid: '',
         password: '',
