@@ -571,6 +571,22 @@
     return null;
   }
 
+  var _measureCtx = null;
+
+  function measureTextWidth(text, weight, fontSize, fontStack) {
+    if (typeof document !== 'undefined') {
+      if (!_measureCtx) {
+        var c = document.createElement('canvas');
+        _measureCtx = c.getContext('2d');
+      }
+      if (_measureCtx) {
+        _measureCtx.font = weight + ' ' + fontSize + 'px ' + fontStack;
+        return _measureCtx.measureText(text).width;
+      }
+    }
+    return String(text || '').length * fontSize * 0.62;
+  }
+
   function buildSvgString(matrix, state, baseSize) {
     var scene = buildSceneGeometry(matrix, state, baseSize);
     var l = scene.layout;
@@ -783,10 +799,10 @@
     var frameIcon = frame.icon && frame.icon !== 'none' && FRAME_ICONS_24[frame.icon] ? frame.icon : null;
     var iconSize = frameFontSize * 1.05;
     var iconGap = frameIcon ? frameFontSize * 0.42 : 0;
-    var approxTextW = frameText.length * frameFontSize * 0.62;
-    var totalCaptionW = (frameIcon ? iconSize + iconGap : 0) + approxTextW;
-    var textOffsetX = frameIcon ? (iconSize + iconGap) / 2 : 0;
     var cta = computeCtaPlacement(l, frame, scale);
+    var measuredTextW = measureTextWidth(frameText, cta ? cta.weight : '800', frameFontSize, fontStack);
+    var totalCaptionW = (frameIcon ? iconSize + iconGap : 0) + measuredTextW;
+    var textOffsetX = frameIcon ? (iconSize + iconGap) / 2 : 0;
 
     if (cta) {
       if (cta.kind === 'pill' || cta.kind === 'banner') {

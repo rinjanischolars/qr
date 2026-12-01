@@ -111,6 +111,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-height: 36px;
   padding: 8px 13px;
   border-radius: 9px;
   border: 1px solid transparent;
@@ -225,7 +226,8 @@ body {
 
 .tab-btn {
   flex: 1 0 auto;
-  padding: 9px 13px;
+  min-height: 38px;
+  padding: 9px 14px;
   border: none;
   border-radius: 10px;
   background: transparent;
@@ -545,8 +547,20 @@ body {
 
 .range-field input[type="range"] {
   width: 100%;
+  height: 28px;
   accent-color: var(--navy-900);
   cursor: pointer;
+  touch-action: pan-y;
+}
+
+.range-field input[type="range"]::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+}
+
+.range-field input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
 }
 
 .contrast-box {
@@ -823,6 +837,30 @@ body {
 .scan-status.warn {
   background: var(--warn-bg);
   color: var(--warn-text);
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-autofix {
+  margin-left: auto;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(146, 64, 14, 0.35);
+  background: #FFFFFF;
+  color: #92400E;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-autofix:hover {
+  background: #FEF3C7;
+}
+
+.btn-autofix:active {
+  transform: scale(0.97);
 }
 
 .status-dot {

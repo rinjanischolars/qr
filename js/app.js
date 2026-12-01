@@ -472,8 +472,10 @@
   function verifyCanvasScan(sourceCanvas, expectedPayload, scene) {
     var statusEl = $('scan-status');
     var textEl = $('scan-status-text');
+    var fixBtn = $('btn-autofix-scan');
     if (typeof window.jsQR !== 'function') {
       statusEl.classList.remove('warn');
+      if (fixBtn) fixBtn.classList.add('hidden');
       textEl.textContent = I18N.t('scanOk', state.lang);
       return;
     }
@@ -500,13 +502,16 @@
 
       if (decoded && decoded.data === expectedPayload) {
         statusEl.classList.remove('warn');
+        if (fixBtn) fixBtn.classList.add('hidden');
         textEl.textContent = I18N.t('scanOk', state.lang) + ' (' + state.eccLevel + ')';
       } else {
         statusEl.classList.add('warn');
+        if (fixBtn) fixBtn.classList.remove('hidden');
         textEl.textContent = I18N.t('scanFail', state.lang);
       }
     } catch (e) {
       statusEl.classList.add('warn');
+      if (fixBtn) fixBtn.classList.remove('hidden');
       textEl.textContent = I18N.t('scanFail', state.lang);
     }
   }
@@ -518,20 +523,35 @@
 
     var canvas = $('qr-canvas');
     var emptyEl = $('empty-state');
+    var fixBtn = $('btn-autofix-scan');
 
     if (!payload) {
       lastMatrix = null;
       canvas.classList.add('hidden');
+      emptyEl.textContent = I18N.t(emptyEl.getAttribute('data-i18n') || 'emptyState', state.lang);
       emptyEl.classList.remove('hidden');
       $('scan-status').classList.add('warn');
+      if (fixBtn) fixBtn.classList.add('hidden');
       $('scan-status-text').textContent = I18N.t('invalidPayload', state.lang);
+      return;
+    }
+
+    var matrix;
+    try {
+      matrix = RENDERER.createMatrix(payload, state.eccLevel, state.typeNumber);
+    } catch (err) {
+      lastMatrix = null;
+      canvas.classList.add('hidden');
+      emptyEl.textContent = I18N.t('payloadTooLong', state.lang);
+      emptyEl.classList.remove('hidden');
+      $('scan-status').classList.add('warn');
+      if (fixBtn) fixBtn.classList.add('hidden');
+      $('scan-status-text').textContent = I18N.t('payloadTooLong', state.lang);
       return;
     }
 
     canvas.classList.remove('hidden');
     emptyEl.classList.add('hidden');
-
-    var matrix = RENDERER.createMatrix(payload, state.eccLevel, state.typeNumber);
     lastMatrix = matrix;
 
     var hasLogo = state.logo.source !== 'none' && state.logo.imageUrl;
@@ -544,6 +564,58 @@
       var scene = RENDERER.renderToCanvas(canvas, matrix, state, 520, null);
       verifyCanvasScan(canvas, payload, scene);
     }
+  }
+
+  function autoFixScannability() {
+    var changed = false;
+    if (state.eccLevel !== 'H') {
+      state.eccLevel = 'H';
+      changed = true;
+    }
+    if (state.quietZone < 2) {
+      state.quietZone = 2;
+      changed = true;
+    }
+    if (state.logo.source !== 'none' && state.logo.imageUrl) {
+      if (state.logo.sizePct > 22) {
+        state.logo.sizePct = 20;
+        changed = true;
+      }
+      if (!state.logo.hideDots) {
+        state.logo.hideDots = true;
+        changed = true;
+      }
+    }
+    if (state.shapes.cornerSquare === 'square' || state.shapes.cornerSquare === 'leaf') {
+      state.shapes.cornerSquare = 'rounded';
+      changed = true;
+    }
+    if (state.shapes.cornerDot === 'diamond' || state.shapes.cornerDot === 'star') {
+      state.shapes.cornerDot = 'dot';
+      changed = true;
+    }
+    var bgHex = state.colors.bg.color1 || '#FFFFFF';
+    if (RENDERER.getContrastRatio(state.colors.fg.color1, bgHex) < 3.5) {
+      state.colors.fg.color1 = '#081C4C';
+      state.colors.fg.color2 = '#133A7C';
+      changed = true;
+    }
+    if (state.colors.customCorner) {
+      if (RENDERER.getContrastRatio(state.colors.cornerSquareColor, bgHex) < 3.5) {
+        state.colors.cornerSquareColor = state.colors.fg.color1;
+        changed = true;
+      }
+      if (RENDERER.getContrastRatio(state.colors.cornerDotColor, bgHex) < 3.5) {
+        state.colors.cornerDotColor = state.colors.fg.color1;
+        changed = true;
+      }
+    }
+    if (!changed && state.logo.source !== 'none' && state.logo.imageUrl && state.logo.sizePct > 16) {
+      state.logo.sizePct = 16;
+    }
+    syncUiFromState();
+    scheduleRender();
+    showToast(I18N.t('autoFixApplied', state.lang));
   }
 
   function updateHistoryButtons() {
@@ -779,22 +851,66 @@
     window.print();
   }
 
+  function parseCsvRow(line) {
+    var fields = [];
+    var cur = '';
+    var inQuotes = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line.charAt(i);
+      if (inQuotes) {
+        if (ch === '"') {
+          if (i + 1 < line.length && line.charAt(i + 1) === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          cur += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          fields.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+    }
+    fields.push(cur.trim());
+    return fields;
+  }
+
   function parseBatchLines(text) {
     var lines = String(text || '').split(/\r?\n/);
     var items = [];
+    var checkedHeader = false;
     for (var i = 0; i < lines.length; i++) {
       var line = lines[i].trim();
       if (!line) continue;
+      var cols = parseCsvRow(line);
+      if (!checkedHeader) {
+        checkedHeader = true;
+        if (cols.length >= 2) {
+          var h1 = cols[0].toLowerCase();
+          var h2 = cols[1].toLowerCase();
+          if (
+            /^(label|nama|name|title|judul|id|no)$/.test(h1) &&
+            /^(url|link|data|payload|target|tujuan|teks|text|isi)$/.test(h2)
+          ) {
+            continue;
+          }
+        }
+      }
       var label = '';
       var payload = line;
-      var commaIdx = line.indexOf(',');
-      if (commaIdx !== -1) {
-        var left = line.slice(0, commaIdx).replace(/^"|"$/g, '').trim();
-        var right = line.slice(commaIdx + 1).replace(/^"|"$/g, '').trim();
-        if (left && right) {
-          label = left;
-          payload = right;
-        }
+      if (cols.length >= 2 && cols[0] && cols[1]) {
+        label = cols[0];
+        payload = cols.slice(1).join(',');
+      } else if (cols.length === 1 && cols[0]) {
+        payload = cols[0];
       }
       if (!label) label = 'qr-' + (items.length + 1);
       items.push({ label: label, payload: payload });
@@ -860,22 +976,32 @@
 
     var runBuild = function (img) {
       var entries = [];
+      var skipped = 0;
       var encoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
       var offscreen = document.createElement('canvas');
 
       items.forEach(function (it, idx) {
-        var matrix = RENDERER.createMatrix(it.payload, state.eccLevel, state.typeNumber);
-        var fname = sanitizeFilename(it.label, idx) + '.' + fmt;
-        if (fmt === 'svg') {
-          var svgStr = RENDERER.buildSvgString(matrix, state, size);
-          var svgBytes = encoder ? encoder.encode(svgStr) : new Uint8Array([]);
-          entries.push({ name: fname, data: svgBytes });
-        } else {
-          RENDERER.renderToCanvas(offscreen, matrix, state, size, img);
-          var pngBytes = dataUrlToUint8Array(offscreen.toDataURL('image/png'));
-          entries.push({ name: fname, data: pngBytes });
+        try {
+          var matrix = RENDERER.createMatrix(it.payload, state.eccLevel, state.typeNumber);
+          var fname = sanitizeFilename(it.label, idx) + '.' + fmt;
+          if (fmt === 'svg') {
+            var svgStr = RENDERER.buildSvgString(matrix, state, size);
+            var svgBytes = encoder ? encoder.encode(svgStr) : new Uint8Array([]);
+            entries.push({ name: fname, data: svgBytes });
+          } else {
+            RENDERER.renderToCanvas(offscreen, matrix, state, size, img);
+            var pngBytes = dataUrlToUint8Array(offscreen.toDataURL('image/png'));
+            entries.push({ name: fname, data: pngBytes });
+          }
+        } catch (err) {
+          skipped++;
         }
       });
+
+      if (skipped > 0) {
+        showToast(I18N.t('batchSkippedWarn', state.lang) + ' ' + skipped);
+      }
+      if (!entries.length) return;
 
       var zipBytes = ZIP.buildZip(entries);
       triggerDownload(new Blob([zipBytes], { type: 'application/zip' }), 'rinjani-qr-batch.zip');
@@ -891,11 +1017,21 @@
     var hasLogo = state.logo.source !== 'none' && state.logo.imageUrl;
     var runPrint = function (img) {
       var offscreen = document.createElement('canvas');
-      var cells = items.map(function (it) {
-        var matrix = RENDERER.createMatrix(it.payload, state.eccLevel, state.typeNumber);
-        RENDERER.renderToCanvas(offscreen, matrix, state, 520, img);
-        return { label: it.label, dataUrl: offscreen.toDataURL('image/png') };
+      var cells = [];
+      var skipped = 0;
+      items.forEach(function (it) {
+        try {
+          var matrix = RENDERER.createMatrix(it.payload, state.eccLevel, state.typeNumber);
+          RENDERER.renderToCanvas(offscreen, matrix, state, 520, img);
+          cells.push({ label: it.label, dataUrl: offscreen.toDataURL('image/png') });
+        } catch (err) {
+          skipped++;
+        }
       });
+      if (skipped > 0) {
+        showToast(I18N.t('batchSkippedWarn', state.lang) + ' ' + skipped);
+      }
+      if (!cells.length) return;
       renderMultiUpPrintSheet(cells, 3);
     };
     if (hasLogo) loadImageCached(state.logo.imageUrl, runPrint);
@@ -1380,6 +1516,7 @@
       reader.readAsText(file);
       e.target.value = '';
     });
+    $('btn-autofix-scan').addEventListener('click', autoFixScannability);
     $('btn-batch-zip').addEventListener('click', exportBatchZip);
     $('btn-batch-print').addEventListener('click', printBatchSheet);
   }
@@ -1405,6 +1542,13 @@
     syncUiFromState();
     updateHistoryButtons();
     renderQR();
+
+    if (
+      'serviceWorker' in navigator &&
+      (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+    ) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);

@@ -4,8 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1280" />
   <title>Rinjani QR Studio — Offline QR Code Generator</title>
+  <meta name="theme-color" content="#081C4C" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/x-icon" href="assets/logo.ico" />
   <link rel="shortcut icon" type="image/x-icon" href="assets/logo.ico" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -676,6 +679,7 @@
         <div class="scan-status" id="scan-status">
           <span class="status-dot"></span>
           <span id="scan-status-text" data-i18n="scanChecking">Memverifikasi QR...</span>
+          <button type="button" class="btn-autofix hidden" id="btn-autofix-scan" data-i18n="btnAutoFixScan">Perbaiki Otomatis</button>
         </div>
 
         <div class="export-grid">

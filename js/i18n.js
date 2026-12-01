@@ -200,6 +200,8 @@
       scanChecking: 'Memverifikasi QR...',
       scanOk: 'Terverifikasi: Bisa Di-scan',
       scanFail: 'Peringatan: Sulit terbaca decoder — coba naikkan Error Correction (H) atau perkecil logo',
+      btnAutoFixScan: 'Perbaiki Otomatis',
+      autoFixApplied: 'Pengaturan QR disesuaikan agar mudah di-scan!',
       btnDownloadPng: 'Unduh PNG',
       btnDownloadSvg: 'Unduh SVG',
       btnDownloadJpg: 'Unduh JPG',
@@ -219,6 +221,7 @@
       batchPrintSheet: 'Cetak Lembar A4',
       batchCountPrefix: 'Item valid:',
       batchEmptyWarn: 'Masukkan minimal 1 baris data yang valid.',
+      batchSkippedWarn: 'Sebagian baris dilewati karena melebihi kapasitas QR:',
       copiedToast: 'Gambar QR disalin ke clipboard!',
       copyFailedToast: 'Browser tidak mengizinkan salin otomatis di mode file:// — silakan unduh PNG.',
       payloadPreviewLabel: 'Data QR Terkodekan',
@@ -233,6 +236,7 @@
       btnDelete: 'Hapus',
       btnClose: 'Tutup',
       invalidPayload: 'Masukkan konten terlebih dahulu untuk membuat QR Code.',
+      payloadTooLong: 'Teks terlalu panjang untuk kapasitas QR Code. Kurangi teks atau turunkan Error Correction ke L/M.',
       footerCredit: 'Dibuat dan dikelola oleh'
     },
 
@@ -434,6 +438,8 @@
       scanChecking: 'Verifying QR...',
       scanOk: 'Verified: Scannable',
       scanFail: 'Warning: Decoder struggled — try Error Correction (H) or smaller logo',
+      btnAutoFixScan: 'Auto-Fix',
+      autoFixApplied: 'QR settings adjusted for reliable scanning!',
       btnDownloadPng: 'Download PNG',
       btnDownloadSvg: 'Download SVG',
       btnDownloadJpg: 'Download JPG',
@@ -453,6 +459,7 @@
       batchPrintSheet: 'Print A4 Sheet',
       batchCountPrefix: 'Valid items:',
       batchEmptyWarn: 'Please enter at least 1 valid row.',
+      batchSkippedWarn: 'Some rows were skipped because they exceed QR capacity:',
       copiedToast: 'QR image copied to clipboard!',
       copyFailedToast: 'Clipboard blocked in file:// mode — please use Download PNG.',
       payloadPreviewLabel: 'Encoded QR Payload',
@@ -467,6 +474,7 @@
       btnDelete: 'Delete',
       btnClose: 'Close',
       invalidPayload: 'Please enter content to generate a QR Code.',
+      payloadTooLong: 'Content is too long for QR Code capacity. Shorten text or lower Error Correction to L/M.',
       footerCredit: 'Built and maintained by'
     }
   };
